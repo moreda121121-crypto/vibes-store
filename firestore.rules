@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function money(v) { return v is int && v >= 0 && v <= 1000000; }
+
+    // Admins: first admin document is created by the project owner in the Firebase console.
+    match /admins/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /activity/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Contact / support messages from the site.
+    match /chat_logs/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && str(request.resource.data.text, 300)
+        && str(request.resource.data.email, 120);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Customer profiles.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // Orders. Customers create their own with a fixed server-checked shape;
+    // they can only cancel or attach an InstaPay reference afterwards.
+    match /orders/{id} {
+      allow create: if verified()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'received'
+        && request.resource.data.stage == 'new'
+        && request.resource.data.paymentMethod in ['cod', 'instapay']
+        && (request.resource.data.paymentStatus == 'unpaid'
+            || (request.resource.data.paymentMethod == 'cod' && request.resource.data.paymentStatus == 'cod'))
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 20
+        && money(request.resource.data.subtotal)
+        && money(request.resource.data.shipping)
+        && money(request.resource.data.total)
+        && request.resource.data.total == request.resource.data.subtotal + request.resource.data.shipping
+        && str(request.resource.data.name, 80)
+        && str(request.resource.data.phone, 30)
+        && str(request.resource.data.governorate, 40)
+        && str(request.resource.data.city, 60)
+        && str(request.resource.data.address, 200)
+        && str(request.resource.data.notes, 400)
+        && str(request.resource.data.ref, 12);
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && ((request.resource.data.status == 'cancelled'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+         || (resource.data.paymentStatus == 'unpaid'
+             && request.resource.data.paymentStatus == 'submitted'
+             && str(request.resource.data.paymentRef, 80)
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paymentStatus', 'paymentRef'])));
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // InstaPay transfer references submitted by customers.
+    match /payments/{id} {
+      allow create: if verified()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.method == 'instapay'
+        && str(request.resource.data.transferRef, 80)
+        && str(request.resource.data.orderId, 40)
+        && money(request.resource.data.amount);
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+  }
+}

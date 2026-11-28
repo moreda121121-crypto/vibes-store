@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIBES | Egyptian Streetwear — Premium Fits, Fair Prices</title>
+<meta name="description" content="VIBES — Egyptian streetwear. Heavyweight hoodies, oversized tees and everyday essentials at fair Egyptian prices. Cash on delivery and InstaPay, anywhere in Egypt.">
+<meta property="og:title" content="VIBES | Egyptian Streetwear">
+<meta property="og:description" content="Premium fits, fair Egyptian prices. Cash on delivery and InstaPay, anywhere in Egypt.">
+<meta property="og:image" content="/img/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<div id="bgfx" aria-hidden="true"><canvas id="fx"></canvas></div>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track" id="marqueeTop"></div></div>
+
+<header class="hdr" id="hdr">
+  <button class="hdr__burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+  <nav class="hdr__nav">
+    <a href="#/shop" data-nav>Shop All</a>
+    <a href="#/shop/hoodies" data-nav>Hoodies</a>
+    <a href="#/shop/tshirts" data-nav>T-Shirts</a>
+    <a href="#/shop/bottoms" data-nav>Bottoms</a>
+    <a href="#/shop/outerwear" data-nav>Outerwear</a>
+  </nav>
+  <a class="hdr__logo" href="#/" aria-label="VIBES home">VIBES<span>®</span></a>
+  <div class="hdr__icons">
+    <button id="searchBtn" aria-label="Search" class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button id="acctBtn" aria-label="Account" class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button>
+    <button id="cartBtn" aria-label="Cart" class="ic ic--cart"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 12H7.2L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cartCount" hidden>0</b></button>
+  </div>
+</header>
+
+<div class="mobmenu" id="mobmenu">
+  <a href="#/shop">Shop All</a>
+  <a href="#/shop/hoodies">Hoodies</a>
+  <a href="#/shop/tshirts">T-Shirts</a>
+  <a href="#/shop/bottoms">Bottoms</a>
+  <a href="#/shop/outerwear">Outerwear</a>
+  <a href="#/shop/accessories">Accessories</a>
+  <a href="#/account">My Account</a>
+</div>
+
+<main id="view"></main>
+
+<footer class="ftr">
+  <div class="ftr__cta reveal">
+    <h2 class="ftr__big">JOIN THE MOVEMENT</h2>
+    <p>New drops, member prices and early access. No spam, ever.</p>
+    <form id="newsForm" class="ftr__form">
+      <input type="email" id="newsEmail" placeholder="Your email" required maxlength="120" aria-label="Email">
+      <button class="btn btn--acid" type="submit">Sign up</button>
+    </form>
+    <small id="newsMsg"></small>
+  </div>
+  <div class="ftr__grid">
+    <div>
+      <h4>Shop</h4>
+      <a href="#/shop">All products</a>
+      <a href="#/shop/hoodies">Hoodies</a>
+      <a href="#/shop/tshirts">T-Shirts</a>
+      <a href="#/shop/bottoms">Bottoms</a>
+      <a href="#/shop/outerwear">Outerwear</a>
+      <a href="#/shop/accessories">Accessories</a>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <a href="#/account">Track my order</a>
+      <a href="#/faq">Shipping &amp; returns</a>
+      <a href="#/contact">Contact us</a>
+    </div>
+    <div>
+      <h4>VIBES</h4>
+      <a href="#/about">Our story</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+    <div>
+      <h4>Payment</h4>
+      <p class="ftr__pay">Cash on delivery, anywhere in Egypt.<br>InstaPay accepted.</p>
+    </div>
+  </div>
+  <div class="ftr__bar"><span>© 2026 VIBES. Made in Egypt.</span><span>Prices in EGP.</span></div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cartDrawer" aria-label="Cart">
+  <div class="drawer__head"><h3>Your cart</h3><button class="ic" id="cartClose" aria-label="Close">✕</button></div>
+  <div class="drawer__body" id="cartBody"></div>
+  <div class="drawer__foot" id="cartFoot"></div>
+</aside>
+
+<!-- Account drawer -->
+<aside class="drawer" id="acctDrawer" aria-label="Account">
+  <div class="drawer__head"><h3>Account</h3><button class="ic" id="acctClose" aria-label="Close">✕</button></div>
+  <div class="drawer__body" id="acctBody"></div>
+</aside>
+
+<!-- Auth modal -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal__box">
+    <button class="modal__x" id="authX" aria-label="Close">✕</button>
+    <h3 id="authTitle">Sign in</h3>
+    <p class="muted" id="authSub">Sign in to check out faster and track your orders.</p>
+    <form id="authForm">
+      <input type="text" id="authName" placeholder="Full name" maxlength="80" hidden>
+      <input type="email" id="authEmail" placeholder="Email" required maxlength="120">
+      <input type="password" id="authPass" placeholder="Password (6+ characters)" required minlength="6" maxlength="120">
+      <button class="btn btn--acid btn--full" type="submit" id="authGo">Sign in</button>
+    </form>
+    <div class="modal__links">
+      <button id="authSwitch" type="button">New to VIBES? Create an account</button>
+      <button id="authReset" type="button">Forgot password?</button>
+    </div>
+    <small id="authMsg" class="muted"></small>
+  </div>
+</div>
+
+<!-- Location modal (first visit) -->
+<div class="modal" id="locModal" hidden>
+  <div class="modal__box modal__box--center">
+    <h3>Welcome to VIBES</h3>
+    <p class="muted">Please confirm your shipping location to continue to our online store.</p>
+    <div class="locpill">EGYPT — EGP</div>
+    <button class="btn btn--acid btn--full" id="locGo">Confirm shipping location</button>
+  </div>
+</div>
+
+<!-- Search modal -->
+<div class="modal" id="searchModal" hidden>
+  <div class="modal__box">
+    <button class="modal__x" id="searchX" aria-label="Close">✕</button>
+    <input type="search" id="searchInput" placeholder="Search hoodies, tees, caps…" maxlength="60" aria-label="Search products">
+    <div id="searchRes" class="searchres"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
