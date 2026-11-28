@@ -19,6 +19,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 /* ---- Config ---- */
 const INSTAPAY = "vibesstore@instapay"; // TODO: replace with the real InstaPay handle
+const INSTAPAY_ENABLED = false; // flip to true once the real handle is set; also flip instapayEnabled() in firestore.rules
 const SHIP_FLAT = 80, SHIP_FREE_OVER = 2000;
 const money = n => "EGP " + Math.round(n).toLocaleString("en-US");
 
@@ -82,7 +83,7 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = fal
 })();
 
 /* ---- Marquee ---- */
-(function () { const items = ["Free shipping over " + money(SHIP_FREE_OVER), "Cash on delivery, anywhere in Egypt", "InstaPay accepted", "Made in Egypt", "Premium heavyweight fabrics"]; $("#marqueeTop").innerHTML = (items.concat(items)).map(i => `<span>${i}&nbsp;&nbsp;✦</span>`).join(""); })();
+(function () { const items = ["Free shipping over " + money(SHIP_FREE_OVER), "Cash on delivery, anywhere in Egypt", ...(INSTAPAY_ENABLED ? ["InstaPay accepted"] : []), "Made in Egypt", "Premium heavyweight fabrics"]; $("#marqueeTop").innerHTML = (items.concat(items)).map(i => `<span>${i}&nbsp;&nbsp;✦</span>`).join(""); })();
 
 /* ---- Reveal on scroll ---- */
 const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); } }), { threshold: .12 });
@@ -147,7 +148,7 @@ function vHome() {
       <ul class="ticks reveal reveal-d2">
         <li>450gsm heavyweight cotton fleece</li>
         <li>Garment-washed, pre-shrunk fits</li>
-        <li>Cash on delivery &amp; InstaPay</li>
+        <li>Cash on delivery${INSTAPAY_ENABLED ? " &amp; InstaPay" : ""}</li>
         <li>Free shipping over ${money(SHIP_FREE_OVER)}</li>
       </ul>
       <a class="btn btn--acid reveal reveal-d3" href="#/about">Our story</a>
@@ -159,7 +160,7 @@ function vShop(cat) {
   cat = cat || "all";
   const cname = (CATS.find(c => c[0] === cat) || CATS[0])[1];
   return `
-  <div class="shophead"><h1>${cname}</h1><p class="muted">${PRODUCTS.filter(p => cat === "all" || p.cat === cat).length} products — prices in EGP, cash on delivery or InstaPay</p></div>
+  <div class="shophead"><h1>${cname}</h1><p class="muted">${PRODUCTS.filter(p => cat === "all" || p.cat === cat).length} products — prices in EGP, cash on delivery${INSTAPAY_ENABLED ? " or InstaPay" : ""}</p></div>
   <div class="shopbar">${CATS.map(c => `<a class="chip ${c[0] === cat ? "on" : ""}" href="#/shop/${c[0] === "all" ? "" : c[0]}">${c[1]}</a>`).join("")}
     <select id="sortSel" aria-label="Sort">
       <option value="feat">Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option>
@@ -197,7 +198,7 @@ function vPdp(id) {
       <div class="accordion">
         <details open><summary>Details</summary><p>${esc(p.blurb)}</p></details>
         <details><summary>Fabric &amp; care</summary><p>${esc(p.fabric)} Machine wash cold, inside out. Do not tumble dry.</p></details>
-        <details><summary>Shipping &amp; returns</summary><p>Delivery in 2–5 working days anywhere in Egypt (${money(SHIP_FLAT)}, free over ${money(SHIP_FREE_OVER)}). Cash on delivery or InstaPay. Easy size exchange within 14 days.</p></details>
+        <details><summary>Shipping &amp; returns</summary><p>Delivery in 2–5 working days anywhere in Egypt (${money(SHIP_FLAT)}, free over ${money(SHIP_FREE_OVER)}). Cash on delivery${INSTAPAY_ENABLED ? " or InstaPay" : ""}. Easy size exchange within 14 days.</p></details>
       </div>
     </div>
   </div>`;
@@ -216,7 +217,7 @@ function vCheckout() {
       <textarea id="coNotes" placeholder="Delivery notes (optional)" maxlength="400" rows="2"></textarea>
       <div class="optlabel"><span>Payment method</span></div>
       <label class="payopt on"><input type="radio" name="pm" value="cod" checked><span><b>Cash on delivery</b><p>Pay the courier when your order arrives. Available everywhere in Egypt.</p></span></label>
-      <label class="payopt"><input type="radio" name="pm" value="instapay"><span><b>InstaPay</b><p>Transfer the total after placing the order, then submit your transfer reference. We verify and ship.</p></span></label>
+      ${INSTAPAY_ENABLED ? `<label class="payopt"><input type="radio" name="pm" value="instapay"><span><b>InstaPay</b><p>Transfer the total after placing the order, then submit your transfer reference. We verify and ship.</p></span></label>` : ""}
       <button class="btn btn--acid btn--full" id="coGo" type="submit">Place order — ${money(sub + ship)}</button>
       <small class="muted" id="coMsg"></small>
     </form>
@@ -242,7 +243,7 @@ function vAccount() {
   </div>`;
 }
 function orderHtml(b) {
-  const canPay = b.paymentMethod === "instapay" && b.paymentStatus === "unpaid" && b.status !== "cancelled";
+  const canPay = INSTAPAY_ENABLED && b.paymentMethod === "instapay" && b.paymentStatus === "unpaid" && b.status !== "cancelled";
   const canCancel = b.status === "received";
   return `<div class="order">
     <div class="order__head"><b>${esc(b.ref)}</b><span class="statuspill ${esc(b.stage || "new")}">${esc(b.stage || "new")}</span></div>
@@ -267,7 +268,7 @@ function vAbout() {
 function vFaq() {
   return `<div class="page"><h1>Shipping &amp; returns</h1>
   <h3>Shipping</h3><p>We ship anywhere in Egypt within 2–5 working days. Shipping is ${money(SHIP_FLAT)}, and free on orders over ${money(SHIP_FREE_OVER)}.</p>
-  <h3>Payment</h3><p>Cash on delivery, or InstaPay transfer. If you choose InstaPay, transfer the order total after checkout and submit your transfer reference from your account page. We verify and ship the same day.</p>
+  <h3>Payment</h3><p>${INSTAPAY_ENABLED ? "Cash on delivery, or InstaPay transfer. If you choose InstaPay, transfer the order total after checkout and submit your transfer reference from your account page. We verify and ship the same day." : "Cash on delivery. Pay the courier when your order arrives, anywhere in Egypt."}</p>
   <h3>Returns &amp; exchanges</h3><p>Wrong size? We exchange within 14 days, unworn with tags. Refunds go back by InstaPay within 5 working days of receiving the return.</p></div>`;
 }
 function vContact() {
@@ -521,6 +522,26 @@ $("#locGo").onclick = () => { localStorage.setItem("vibes_loc", "EG-EGP"); $("#l
 
 /* ---- Newsletter ---- */
 $("#newsForm").onsubmit = e => { e.preventDefault(); const em = $("#newsEmail").value.trim(); if (!em) return; localStorage.setItem("vibes_news", em); $("#newsMsg").textContent = "You're in. Watch your inbox for the next drop."; $("#newsEmail").value = ""; };
+
+/* ---- Music ---- */
+(function () {
+  const a = $("#bgm"), btn = $("#musicBtn");
+  if (!a || !btn) return;
+  a.volume = 0.25;
+  const KEY = "vibes-music";
+  const pref = () => localStorage.getItem(KEY) !== "off";
+  const paint = () => { const on = pref() && !a.paused; btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); $("#musOn").hidden = !on; $("#musOff").hidden = on; };
+  let started = false;
+  const tryStart = () => { if (started || !pref()) return; a.play().then(() => { started = true; paint(); }).catch(() => {}); };
+  window.addEventListener("pointerdown", tryStart);
+  window.addEventListener("keydown", tryStart);
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (a.paused) { localStorage.setItem(KEY, "on"); a.volume = 0.25; a.play().then(() => { started = true; paint(); }).catch(() => {}); }
+    else { localStorage.setItem(KEY, "off"); a.pause(); paint(); }
+  });
+  paint();
+})();
 
 paintCartCount();
 route();

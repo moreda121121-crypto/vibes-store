@@ -1,14 +1,45 @@
 {
-  "firestore": { "rules": "firestore.rules" },
-  "hosting": {
-    "site": "vibes-store-mreda",
-    "public": "public",
-    "ignore": ["firebase.json", "**/.*", "**/*.map"],
-    "cleanUrls": true,
+ "firestore": {
+  "rules": "firestore.rules"
+ },
+ "hosting": {
+  "site": "vibes-store",
+  "public": "public",
+  "ignore": [
+   "firebase.json",
+   "**/.*",
+   "**/*.map"
+  ],
+  "cleanUrls": true,
+  "headers": [
+   {
+    "source": "**/*.@(jpg|jpeg|png|webp|svg|woff2|mp3)",
     "headers": [
-      { "source": "**/*.@(jpg|jpeg|png|webp|svg|woff2)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-      { "source": "**/*.@(html|css|js)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
-    ],
-    "rewrites": []
-  }
+     {
+      "key": "Cache-Control",
+      "value": "public, max-age=31536000, immutable"
+     }
+    ]
+   },
+   {
+    "source": "**/*.@(css|js)",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "public, max-age=600, must-revalidate"
+     }
+    ]
+   },
+   {
+    "source": "**/*.html",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
+    ]
+   }
+  ],
+  "rewrites": []
+ }
 }
