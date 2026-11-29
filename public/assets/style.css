@@ -267,3 +267,15 @@ main,header,.ftr,.marquee{position:relative;z-index:1}
 /* empty state */
 .empty{text-align:center;padding:3rem 1rem;color:var(--mut)}
 .empty b{display:block;font:700 1.2rem var(--disp);color:var(--bone);margin-bottom:.4rem}
+
+.pm-ico{flex:none;display:inline-block;vertical-align:middle;height:26px;width:auto}
+.pmrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.payopt{align-items:center}
+.payopt .pm-ico{order:2;margin-left:auto}
+.payopt>span{order:1;flex:1}
+.payopt input{order:0}
+
+.ip-logo{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:3px 8px;flex:none}
+.ip-logo .pm-ico{height:20px;width:auto;display:block}
+label>.ip-logo,label.payopt>.ip-logo,label.pmopt>.ip-logo{order:3!important;flex:none!important;margin-left:auto}
+.ip-logo img.pm-ico{height:20px!important;width:auto!important;max-width:none}

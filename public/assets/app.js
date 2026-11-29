@@ -19,7 +19,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 /* ---- Config ---- */
 const INSTAPAY = "mohamedreda2682023@instapay";
-const INSTAPAY_ENABLED = false; // flip to true once the real handle is set; also flip instapayEnabled() in firestore.rules
+const INSTAPAY_ENABLED = true; // also needs instapayEnabled() true in firestore.rules
+const ICON_IP = '<span class="ip-logo"><img class="pm-ico" src="/img/instapay-logo.png" alt="InstaPay" width="130" height="37" loading="lazy"></span>', ICON_CASH = '<svg class="pm-ico" viewBox="0 0 40 28" width="40" height="28" role="img" aria-label="Cash"><rect x="1" y="3" width="38" height="22" rx="4" fill="#2E9E5B"/><circle cx="20" cy="14" r="6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="7" cy="14" r="2" fill="#fff"/><circle cx="33" cy="14" r="2" fill="#fff"/></svg>';
 const SHIP_FLAT = 80, SHIP_FREE_OVER = 2000;
 const money = n => "EGP " + Math.round(n).toLocaleString("en-US");
 
@@ -148,7 +149,7 @@ function vHome() {
       <ul class="ticks reveal reveal-d2">
         <li>450gsm heavyweight cotton fleece</li>
         <li>Garment-washed, pre-shrunk fits</li>
-        <li>Cash on delivery${INSTAPAY_ENABLED ? " &amp; InstaPay" : ""}</li>
+        <li class="pmrow">${ICON_CASH} Cash on delivery${INSTAPAY_ENABLED ? " &amp; " + ICON_IP : ""}</li>
         <li>Free shipping over ${money(SHIP_FREE_OVER)}</li>
       </ul>
       <a class="btn btn--acid reveal reveal-d3" href="#/about">Our story</a>
@@ -216,8 +217,8 @@ function vCheckout() {
       <input id="coAddr" placeholder="Street address, building, apartment" required maxlength="200">
       <textarea id="coNotes" placeholder="Delivery notes (optional)" maxlength="400" rows="2"></textarea>
       <div class="optlabel"><span>Payment method</span></div>
-      <label class="payopt on"><input type="radio" name="pm" value="cod" checked><span><b>Cash on delivery</b><p>Pay the courier when your order arrives. Available everywhere in Egypt.</p></span></label>
-      ${INSTAPAY_ENABLED ? `<label class="payopt"><input type="radio" name="pm" value="instapay"><span><b>InstaPay</b><p>Transfer the total after placing the order, then submit your transfer reference. We verify and ship.</p></span></label>` : ""}
+      <label class="payopt on"><input type="radio" name="pm" value="cod" checked>${ICON_CASH}<span><b>Cash on delivery</b><p>Pay the courier when your order arrives. Available everywhere in Egypt.</p></span></label>
+      ${INSTAPAY_ENABLED ? `<label class="payopt"><input type="radio" name="pm" value="instapay">${ICON_IP}<span><b>InstaPay</b><p>Transfer the total after placing the order, then submit your transfer reference. We verify and ship.</p></span></label>` : ""}
       <button class="btn btn--acid btn--full" id="coGo" type="submit">Place order — ${money(sub + ship)}</button>
       <small class="muted" id="coMsg"></small>
     </form>
@@ -249,7 +250,7 @@ function orderHtml(b) {
     <div class="order__head"><b>${esc(b.ref)}</b><span class="statuspill ${esc(b.stage || "new")}">${esc(b.stage || "new")}</span></div>
     <div class="order__items">${(b.items || []).map(i => `<span>${esc(i.name)} · ${esc(i.size)} × ${i.qty} — ${money(i.price * i.qty)}</span>`).join("")}</div>
     <div class="totrow totrow--big"><span>Total</span><span>${money(b.total)}</span></div>
-    <div class="muted">${b.paymentMethod === "cod" ? "Cash on delivery" : "InstaPay"} · ${esc(b.paymentStatus)}${b.paymentRef ? " · Ref: " + esc(b.paymentRef) : ""}</div>
+    <div class="muted pmrow">${b.paymentMethod === "cod" ? ICON_CASH + " Cash on delivery" : ICON_IP}  · ${esc(b.paymentStatus)}${b.paymentRef ? " · Ref: " + esc(b.paymentRef) : ""}</div>
     ${canPay ? `<div class="paybox">Send <b>${money(b.total)}</b> by InstaPay to <code>${INSTAPAY}</code> with note <code>${esc(b.ref)}</code>, then:
       <div class="payform"><input placeholder="InstaPay transfer reference" data-payref="${b.id}" maxlength="80"><button class="btn btn--acid btn--sm" data-paysub="${b.id}">Confirm</button></div></div>` : ""}
     ${b.paymentStatus === "submitted" ? `<div class="paybox">Transfer reference received. We are verifying it now.</div>` : ""}
