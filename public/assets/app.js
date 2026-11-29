@@ -18,7 +18,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---- Config ---- */
-const INSTAPAY = "vibesstore@instapay"; // TODO: replace with the real InstaPay handle
+const INSTAPAY = "mohamedreda2682023@instapay";
 const INSTAPAY_ENABLED = false; // flip to true once the real handle is set; also flip instapayEnabled() in firestore.rules
 const SHIP_FLAT = 80, SHIP_FREE_OVER = 2000;
 const money = n => "EGP " + Math.round(n).toLocaleString("en-US");
