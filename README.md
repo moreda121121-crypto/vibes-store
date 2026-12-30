@@ -2,7 +2,7 @@
 
 Egyptian streetwear store: storefront plus an admin CRM, in one static project on Firebase (Auth, Firestore, Hosting).
 
-- Live site: https://vibes-store-mreda.web.app
+- Live site: https://vibes-store.web.app
 - Admin CRM: `/crm/` on the same site (admin sign-in required)
 - Firebase project: `vibes-store-mreda`
 
